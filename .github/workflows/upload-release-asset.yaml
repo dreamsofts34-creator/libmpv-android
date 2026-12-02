@@ -27,6 +27,8 @@ jobs:
           echo "3a10d73868beb5e0e35ac1e4c446876041f9d342aaf904964d55a59bc428e751  libmpv-release.aar" | sha256sum -c -
           cp libmpv-release.aar libmpv-1.4.0-lgpl.1.aar
       - name: Upload to release v1.4.0-lgpl.1
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh release upload v1.4.0-lgpl.1 libmpv-1.4.0-lgpl.1.aar --clobber
