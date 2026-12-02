@@ -2,7 +2,7 @@
 
 ## Dependency versions
 
-v_platform=android-36.0
+v_platform=android-36
 v_sdk=16111833_latest
 v_ndk=30.0.16248370
 v_sdk_build_tools=36.0.0
