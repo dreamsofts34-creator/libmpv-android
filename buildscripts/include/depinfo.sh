@@ -2,10 +2,10 @@
 
 ## Dependency versions
 
-v_platform=android-37.0
+v_platform=android-36.0
 v_sdk=16111833_latest
 v_ndk=30.0.16248370
-v_sdk_build_tools=37.0.0
+v_sdk_build_tools=36.0.0
 # Host build tool, installed by include/install-system-deps.sh (pip)
 v_meson=1.12.1
 
@@ -55,3 +55,4 @@ dep_mpv=(ffmpeg libass lua libplacebo curl)
 # which also fills libmpv/src/main/jniLibs/<abi> with everything the AAR ships
 dep_player=(mpv)
 dep_mpv_android=(player)
+
