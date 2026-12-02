@@ -27,8 +27,8 @@ version=${1:?usage: sbom.sh <aar-version>}
 # Source kinds: git (cloned at the tag <ref>, written after a #) or tarball (sha256_<name>
 # in depinfo.sh). @V@ is the depinfo version, @D@ the same with _ and - turned into dots.
 components='
-mpv|v_mpv|GPL-2.0-or-later|git|https://github.com/mpv-player/mpv.git#v@V@
-ffmpeg|v_ffmpeg|GPL-3.0-or-later|git|https://github.com/FFmpeg/FFmpeg.git#n@V@
+mpv|v_mpv|LGPL-2.1-or-later|git|https://github.com/mpv-player/mpv.git#v@V@
+ffmpeg|v_ffmpeg|LGPL-3.0-or-later|git|https://github.com/FFmpeg/FFmpeg.git#n@V@
 libplacebo|v_libplacebo|LGPL-2.1-or-later|git|https://code.videolan.org/videolan/libplacebo.git#v@V@
 libass|v_libass|ISC|git|https://github.com/libass/libass.git#@V@
 lua|v_lua|MIT|tarball|https://www.lua.org/ftp/lua-@V@.tar.gz
@@ -108,7 +108,7 @@ entries+=("$(printf '{"type":"library","bom-ref":"libc++","name":"libc++_shared"
 crate_toml="$repo_root/libmpv/src/main/rust/Cargo.toml"
 player_licence=$(sed -n 's/^license = "\(.*\)"$/\1/p' "$crate_toml" 2>/dev/null | head -n 1)
 [ -n "$player_licence" ] || { echo "sbom.sh: no license = \"...\" in $crate_toml" >&2; exit 1; }
-entries+=("$(printf '{"type":"library","bom-ref":"player","name":"libplayer","version":"%s","description":"JNI wrapper (libmpv/src/main/rust)","licenses":[%s],"externalReferences":[{"type":"vcs","url":"https://github.com/midasvo/libmpv-android"}]}' \
+entries+=("$(printf '{"type":"library","bom-ref":"player","name":"libplayer","version":"%s","description":"JNI wrapper (libmpv/src/main/rust)","licenses":[%s],"externalReferences":[{"type":"vcs","url":"https://github.com/dreamsofts34-creator/libmpv-android"}]}' \
 	"$version" "$(json_licence "$player_licence")")")
 
 # Rust crates statically linked into libplayer.so. Cargo.lock has no licences; they are in
@@ -182,8 +182,8 @@ fi
 
 printf '{\n"bomFormat":"CycloneDX",\n"specVersion":"1.6",\n"version":1,\n'
 printf '"metadata":{"timestamp":"%s","tools":{"components":[{"type":"application","name":"buildscripts/sbom.sh"}]},' "$timestamp"
-printf '"component":{"type":"library","bom-ref":"aar","group":"io.github.midasvo","name":"libmpv","version":"%s","licenses":[%s],"purl":"pkg:maven/io.github.midasvo/libmpv@%s?type=aar"}},\n' \
-	"$version" "$(json_licence GPL-3.0-or-later)" "$version"
+printf '"component":{"type":"library","bom-ref":"aar","group":"io.github.dreamsofts34-creator","name":"libmpv","version":"%s","licenses":[%s],"purl":"pkg:maven/io.github.dreamsofts34-creator/libmpv@%s?type=aar"}},\n' \
+	"$version" "$(json_licence LGPL-3.0-or-later)" "$version"
 printf '"components":[\n'
 for i in "${!entries[@]}"; do
 	[ "$i" -gt 0 ] && printf ',\n'

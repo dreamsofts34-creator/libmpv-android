@@ -1,6 +1,6 @@
 # Releasing
 
-This fork publishes `io.github.midasvo:libmpv` to Maven Central for [Ephyra](https://github.com/midasvo/ephyra).
+This fork builds `io.github.dreamsofts34-creator:libmpv` as a local AAR for [NeoPlayer](https://github.com/dreamsofts34-creator/neoplayer); it does not publish to Maven Central.
 It started as a copy of [jarnedemeulemeester/libmpv-android](https://github.com/jarnedemeulemeester/libmpv-android)
 with a few changes. It now has its own JNI wrapper (Rust, [ADR 0003](docs/adr/0003-rust-jni-wrapper.md))
 and its own build pipeline ([ADR 0004](docs/adr/0004-build-pipeline.md)), and still takes upstream's
@@ -362,6 +362,10 @@ new release's notes instead, so the page never describes an old release as the l
 
 ## Secrets and signing key
 
+> Fork note: this fork does not sign its AARs and does not publish to Maven Central, so it
+> needs none of the secrets below. This section describes midasvo's upstream releases and is
+> kept for reference only.
+
 The `release` environment holds:
 
 | Secret | What |
@@ -395,12 +399,13 @@ rotate.
 
 ## Licence
 
-The AAR is effectively GPL-3.0-or-later. Every release attaches its complete corresponding source
+The AAR is effectively LGPL-3.0-or-later. Every release attaches its complete corresponding source
 (`libmpv-<version>-sources.tar.xz`: this repository at the tag plus every dependency as downloaded
 and patched; for releases after 1.3.0 also the wrapper's Rust crates, vendored under
 `libmpv/src/main/rust/vendor`). CI checks on every build that the tarball holds exactly the sources
-each ABI was built from. Keep it that way. Apps that ship the AAR, Ephyra included, must show the
-licences and point to that source.
+each ABI was built from. Keep it that way. Apps that ship the AAR must show the
+licences, point to that source, and keep the LGPL libraries replaceable (separate shared libraries
+in the AAR — never statically linked into the app).
 
 The licence of each component is set once, in the table at the top of `buildscripts/sbom.sh`. The
 licence table in `README.md` repeats it for readers; `buildscripts/check-docs.sh` fails when the two

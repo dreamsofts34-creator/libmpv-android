@@ -1,34 +1,26 @@
 # libmpv for Android
 
 [mpv](https://mpv.io), FFmpeg and libplacebo built for the four Android ABIs (`arm64-v8a`,
-`armeabi-v7a`, `x86`, `x86_64`) and published to Maven Central as one AAR,
-`io.github.midasvo:libmpv`, with a small Kotlin wrapper, `dev.jdtech.mpv.MPVLib`. It is the player
-engine of [Ephyra](https://github.com/midasvo/ephyra). Android 8.0 (API 26) or newer.
+`armeabi-v7a`, `x86`, `x86_64`) as one AAR, `io.github.dreamsofts34-creator:libmpv`, with a small
+Kotlin wrapper, `dev.jdtech.mpv.MPVLib`. This is the DreamSofts LGPL fork of
+[midasvo/libmpv-android](https://github.com/midasvo/libmpv-android): the same 1.4.0 code with the
+full FFmpeg filter set and no GPL components. It is built for [NeoPlayer](https://github.com/dreamsofts34-creator/neoplayer).
+Android 8.0 (API 26) or newer.
 
-This is a fork of [jarnedemeulemeester/libmpv-android](https://github.com/jarnedemeulemeester/libmpv-android),
-which is based on [mpv-android](https://github.com/mpv-android/mpv-android). It publishes its own
-releases, so a libmpv update does not have to wait for an upstream release
-([midasvo/ephyra#654](https://github.com/midasvo/ephyra/issues/654)). It has its own JNI wrapper and
-its own build pipeline, and still takes upstream's changes through a weekly merge, resolved by hand
-where the two differ ([RELEASING.md](RELEASING.md)).
-Report problems with these builds [here](https://github.com/midasvo/libmpv-android/issues), not
+This is a fork of [midasvo/libmpv-android](https://github.com/midasvo/libmpv-android), itself a
+fork of [jarnedemeulemeester/libmpv-android](https://github.com/jarnedemeulemeester/libmpv-android).
+It keeps midasvo's JNI wrapper and build pipeline, and changes only the native build: the full
+FFmpeg filter set is enabled and the build is LGPL (see [RELEASING.md](RELEASING.md)).
+Report problems with these builds [here](https://github.com/dreamsofts34-creator/libmpv-android/issues), not
 upstream.
-
-Landing page: <https://midasvo.nl/libmpv-android/>
 
 ## Use it
 
-<!-- example-unchecked: a Gradle build script -->
-```kotlin
-dependencies {
-    implementation("io.github.midasvo:libmpv:<version>")
-}
-```
-
-The latest version is on [Maven Central](https://central.sonatype.com/artifact/io.github.midasvo/libmpv)
-and on the [releases page](https://github.com/midasvo/libmpv-android/releases). Maven Central needs
-no extra repository. Since 1.4.0 the library also brings
-`kotlinx-coroutines-core` with it (see [More of mpv's API](#more-of-mpvs-api-since-140)).
+This fork is not published to Maven Central: the AAR is consumed as a local pinned artifact
+(`libmpv-<version>.aar` from the build's artifacts). To use the upstream release instead, see
+[midasvo/libmpv-android](https://github.com/midasvo/libmpv-android) (`io.github.midasvo:libmpv`
+on [Maven Central](https://central.sonatype.com/artifact/io.github.midasvo/libmpv)). The library
+brings `kotlinx-coroutines-core` with it (see [More of mpv's API](#more-of-mpvs-api-since-140)).
 
 <!-- example-unchecked: the 1.3.0 API, which has no region in DocExamples.kt -->
 ```kotlin
@@ -334,22 +326,10 @@ does not start an emulator or install anything. Its header has the details.
 
 ## Verifying a release
 
-Each release attaches the AAR (the same file as on Maven Central), its signature
-(`libmpv-<version>.aar.asc`) and the complete corresponding source. Check the signature with the
-release signing key, fingerprint `DD02 C554 A0EB AF24 B72B 68B0 D84A 55E8 003C 6AB5`:
-
-```sh
-gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys DD02C554A0EBAF24B72B68B0D84A55E8003C6AB5
-gpg --verify libmpv-<version>.aar.asc libmpv-<version>.aar
-```
-
-Releases after 1.3.0, built by the new pipeline, also have a provenance attestation for the AAR
-and the source tarball, which shows that they were built by this repository's `publish.yaml`, and
-from which commit:
-
-```sh
-gh attestation verify libmpv-<version>.aar -R midasvo/libmpv-android
-```
+Each build attaches the AAR, the SBOM (`libmpv-<version>.cdx.json`) and the complete
+corresponding source. This fork does not sign its AARs and does not publish to Maven Central:
+verify a build by its SHA-256 (in the build's summary), the SBOM, and the LGPL gate results
+(`check-lgpl.sh` in the native job, `check-aar.sh` in the assemble job).
 
 [RELEASING.md](RELEASING.md#verifying-a-release) has the details.
 
@@ -357,8 +337,9 @@ gh attestation verify libmpv-<version>.aar -R midasvo/libmpv-android
 
 The source code in this repository is licensed under the [MIT license](LICENSE).
 
-The AAR is effectively **GPL-3.0-or-later**: `libmpv.so` links FFmpeg and other GPL components. An
-app that ships it must comply with that licence: show the licences, and offer the source. Each
+The AAR is effectively **LGPL-3.0-or-later**: `libmpv.so` links FFmpeg and other LGPL components (no GPL components are built in). An
+app that ships it must comply with that licence: show the licences, offer the source, and keep the
+libraries replaceable (they are shipped as separate shared libraries in the AAR). Each
 release attaches its complete corresponding source as `libmpv-<version>-sources.tar.xz`.
 
 The components and their licences (SPDX identifiers where there is one):
@@ -366,8 +347,8 @@ The components and their licences (SPDX identifiers where there is one):
 <!-- licence-table -->
 | Component | Licence |
 | --- | --- |
-| mpv | `GPL-2.0-or-later` |
-| FFmpeg | `GPL-3.0-or-later` |
+| mpv | `LGPL-2.1-or-later` |
+| FFmpeg | `LGPL-3.0-or-later` |
 | libplacebo | `LGPL-2.1-or-later` |
 | libass | `ISC` |
 | lua | `MIT` |
