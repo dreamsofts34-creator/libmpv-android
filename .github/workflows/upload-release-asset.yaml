@@ -1,0 +1,32 @@
+# One-shot: attach the already-built LGPL AAR (run 46856085669) to release
+# v1.4.0-lgpl.1 (id 466303419). No rebuild, no secrets beyond GITHUB_TOKEN.
+name: Upload release asset
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built AAR artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: libmpv-release.aar
+          run-id: 46856085669
+          github-token: ${{ github.token }}
+      - name: Verify SHA-256 of the AAR
+        run: |
+          set -euo pipefail
+          ls -la
+          test -f libmpv-release.aar
+          echo "3a10d73868beb5e0e35ac1e4c446876041f9d342aaf904964d55a59bc428e751  libmpv-release.aar" | sha256sum -c -
+          cp libmpv-release.aar libmpv-1.4.0-lgpl.1.aar
+      - name: Upload to release v1.4.0-lgpl.1
+        run: |
+          set -euo pipefail
+          gh release upload v1.4.0-lgpl.1 libmpv-1.4.0-lgpl.1.aar --clobber
