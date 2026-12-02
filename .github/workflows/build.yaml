@@ -22,7 +22,7 @@ name: Build libmpv-android
 #           image). Each loads only its own ABI's libraries.
 # reproducible: bundles the AAR again from those jniLibs and checks the bytes match (what
 #           publish.yaml relies on).
-# sources:  the GPL corresponding source (dependencies as downloaded and patched, Rust
+# sources:  the LGPL corresponding source (dependencies as downloaded and patched, Rust
 #           crates vendored), checked to be exactly what every ABI was built from.
 #
 # Every job writes what it checked to its job summary (test counts, the native cache, the
@@ -55,12 +55,12 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  VERSION: ${{ inputs.version || '0.0.0-ci' }}
+  VERSION: ${{ inputs.version || '1.4.0-lgpl.1' }}
   RELEASE: ${{ inputs.release && 'true' || 'false' }}
   # retries for flaky hosts (lua.org TLS dropped a main build); the download scripts read $WGET
   WGET: wget --tries=5 --waitretry=10 --retry-connrefused --retry-on-host-error
   # Bump to throw away every cached native build (e.g. after an upstream re-tagged a release)
-  NATIVE_CACHE_EPOCH: 1
+  NATIVE_CACHE_EPOCH: 2
 
 jobs:
   # Severity enforced: shellcheck "error" (scripts and workflow run: blocks). Warnings are
@@ -194,6 +194,14 @@ jobs:
             echo "| Python | $(python3 --version | cut -d' ' -f2) |"
           } > "$PREFIX/tools.txt"
           cat "$PREFIX/tools.txt"
+
+      # Fail-if-GPL gate (fork): the native build must be LGPL. Runs only when the
+      # build ran (cache miss); on a cache hit the cached tools.txt already holds the
+      # gate's lines from the build that filled the cache.
+      - name: Check the build is LGPL
+        if: steps.restore.outputs.cache-hit != 'true'
+        working-directory: buildscripts
+        run: ./scripts/check-lgpl.sh ${{ matrix.abi }}
 
       - name: Save the native build
         if: ${{ !inputs.release && steps.restore.outputs.cache-hit != 'true' }}

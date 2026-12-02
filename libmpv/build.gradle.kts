@@ -66,20 +66,20 @@ mavenPublishing {
 
     // The version comes from the tag: publish.yaml passes -PVERSION_NAME=<tag without the v>.
     coordinates(
-        groupId = "io.github.midasvo",
+        groupId = "io.github.dreamsofts34-creator",
         artifactId = "libmpv",
         version = providers.gradleProperty("VERSION_NAME").getOrElse("0.0.0-SNAPSHOT")
     )
 
     pom {
         name = "libmpv-android"
-        description = "libmpv for Android (midasvo fork of jarnedemeulemeester/libmpv-android)"
+        description = "libmpv for Android (DreamSofts LGPL fork of midasvo/libmpv-android — full FFmpeg filters, no GPL components)"
         inceptionYear = "2023"
-        url = "https://github.com/midasvo/libmpv-android"
+        url = "https://github.com/dreamsofts34-creator/libmpv-android"
         licenses {
             license {
-                name = "GNU General Public License v3.0 or later"
-                url = "https://www.gnu.org/licenses/gpl-3.0.txt"
+                name = "GNU Lesser General Public License v3.0 or later"
+                url = "https://www.gnu.org/licenses/lgpl-3.0.txt"
             }
         }
         developers {
@@ -96,13 +96,13 @@ mavenPublishing {
             }
         }
         scm {
-            url = "https://github.com/midasvo/libmpv-android"
-            connection = "scm:git:https://github.com/midasvo/libmpv-android.git"
-            developerConnection = "scm:git:ssh://git@github.com/midasvo/libmpv-android.git"
+            url = "https://github.com/dreamsofts34-creator/libmpv-android"
+            connection = "scm:git:https://github.com/dreamsofts34-creator/libmpv-android.git"
+            developerConnection = "scm:git:ssh://git@github.com/dreamsofts34-creator/libmpv-android.git"
         }
         issueManagement {
             system = "GitHub"
-            url = "https://github.com/midasvo/libmpv-android/issues"
+            url = "https://github.com/dreamsofts34-creator/libmpv-android/issues"
         }
     }
 }

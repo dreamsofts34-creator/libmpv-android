@@ -37,7 +37,7 @@ jobs:
   guard:
     name: Check tag
     runs-on: ubuntu-26.04
-    if: ${{ github.repository == 'midasvo/libmpv-android' }}
+    if: ${{ github.repository == 'dreamsofts34-creator/libmpv-android' }}
     outputs:
       version: ${{ steps.check.outputs.version }}
       dry-run: ${{ steps.check.outputs.dry-run }}
@@ -74,7 +74,7 @@ jobs:
             fi
           fi
           version="${TAG#v}"
-          pom="https://repo1.maven.org/maven2/io/github/midasvo/libmpv/$version/libmpv-$version.pom"
+          pom="https://repo1.maven.org/maven2/io/github/dreamsofts34-creator/libmpv/$version/libmpv-$version.pom"
           status=$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 10 --max-time 30 \
                         --retry 3 --retry-delay 10 "$pom") || true
           case "$status" in
@@ -237,7 +237,7 @@ jobs:
             echo "**Public API:** no earlier release tag to compare \`libmpv/api/libmpv.api\` with." > "$RUNNER_TEMP/api.md"
           fi
           {
-            echo "\`io.github.midasvo:libmpv:${VERSION}\`"
+            echo "\`io.github.dreamsofts34-creator:libmpv:${VERSION}\`"
             echo
             echo "Based on upstream jarnedemeulemeester/libmpv-android@${upstream}."
             echo
@@ -257,11 +257,11 @@ jobs:
             echo
             echo "## Licence"
             echo
-            echo "The native libraries in this AAR are effectively **GPL-3.0-or-later** (\`libmpv.so\` links FFmpeg and other GPL components). Licences per component are listed in the [README](https://github.com/midasvo/libmpv-android/blob/${TAG}/README.md#licensing) and in the SBOM, \`libmpv-${VERSION}.cdx.json\` (CycloneDX)."
+            echo "The native libraries in this AAR are effectively **LGPL-3.0-or-later** (\`libmpv.so\` links FFmpeg and other LGPL components; no GPL components are built in). Licences per component are listed in the [README](https://github.com/dreamsofts34-creator/libmpv-android/blob/${TAG}/README.md#licensing) and in the SBOM, \`libmpv-${VERSION}.cdx.json\` (CycloneDX)."
             echo
             echo "The complete corresponding source of this build (this repository at \`${TAG}\`, every dependency as downloaded and patched, and the Rust crates of the wrapper vendored under \`libmpv/src/main/rust/vendor\`) is attached as \`libmpv-${VERSION}-sources.tar.xz\`."
             echo
-            echo "The AAR attached here is the exact file on Maven Central (\`libmpv-${VERSION}.aar\`, sha256 \`${AAR_SHA256}\`), and \`libmpv-${VERSION}.aar.asc\` is its signature. Its build provenance can be checked with \`gh attestation verify libmpv-${VERSION}.aar -R midasvo/libmpv-android\`."
+            echo "The AAR attached here (\`libmpv-${VERSION}.aar\`, sha256 \`${AAR_SHA256}\`) was built by this repository's publish workflow. It is not signed and is not published to Maven Central. Its build provenance can be checked with \`gh attestation verify libmpv-${VERSION}.aar -R dreamsofts34-creator/libmpv-android\`."
           } > release-notes.md
           cat release-notes.md
           cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
@@ -286,7 +286,7 @@ jobs:
           fi
 
       # Last on purpose: the upload to Maven Central cannot be undone, so everything that
-      # can fail (checks, notes, the release with the GPL source) comes first.
+      # can fail (checks, notes, the release with the LGPL source) comes first.
       - name: ${{ env.DRY_RUN == 'false' && 'Publish to Maven Central' || 'Publish to the local Maven repository (dry run)' }}
         env:
           TASK: ${{ env.DRY_RUN == 'false' && 'publishToMavenCentral' || 'publishToMavenLocal' }}
@@ -303,5 +303,5 @@ jobs:
             exit 1
           fi
           if [ "$DRY_RUN" = true ]; then
-            ls -l ~/.m2/repository/io/github/midasvo/libmpv/"$VERSION"/
+            ls -l ~/.m2/repository/io/github/dreamsofts34-creator/libmpv/"$VERSION"/
           fi

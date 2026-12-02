@@ -38,7 +38,7 @@ if [ ! -f "$aar" ]; then
 	echo "Error: AAR not found: $aar" >&2
 	exit 2
 fi
-for tool in unzip; do
+for tool in unzip strings; do
 	hash "$tool" 2>/dev/null || { echo "Error: '$tool' is required" >&2; exit 2; }
 done
 if hash llvm-readelf 2>/dev/null; then
@@ -153,6 +153,28 @@ for abi in "${aligned_abis[@]}"; do
 			fi
 		done
 	done < <(find "$dir" -type f -name '*.so')
+done
+
+# LGPL gate (fork): the bundled FFmpeg must be LGPL, not GPL. libavutil carries
+# avutil_license(): "LGPL version 3 or later" in an LGPL-v3 build, "GPL version 2 or
+# later" in a GPL build. The embedded configure strings must not mention --enable-gpl
+# or the stripped-build flags.
+for abi in "${abis[@]}"; do
+	dir=$tmp/jni/$abi
+	[ -d "$dir" ] || continue
+	if ! strings "$dir/libavutil.so" 2>/dev/null | grep -q "LGPL version 3 or later"; then
+		problems+=("$abi: libavutil.so does not contain 'LGPL version 3 or later' (not an LGPL-v3 build?)")
+	fi
+	if strings "$dir/libavutil.so" 2>/dev/null | grep -q "GPL version 2 or later"; then
+		problems+=("$abi: libavutil.so contains 'GPL version 2 or later' (GPL component in an LGPL build?)")
+	fi
+	for lib in libavcodec.so libavformat.so libavfilter.so libavutil.so libswscale.so libswresample.so; do
+		f=$dir/$lib
+		[ -f "$f" ] || continue
+		if strings "$f" | grep -E -q -- '--enable-gpl|--disable-(filters|encoders|muxers)'; then
+			problems+=("$abi: $lib configuration mentions GPL/strip flags")
+		fi
+	done
 done
 
 if [ ${#problems[@]} -gt 0 ]; then
