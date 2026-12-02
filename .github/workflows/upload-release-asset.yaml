@@ -1,9 +1,24 @@
-# One-shot: attach the already-built LGPL AAR (run 46856085669) to release
-# v1.4.0-lgpl.1 (id 466303419). No rebuild, no secrets beyond GITHUB_TOKEN.
+# One-shot: attach an already-built LGPL AAR to its release. No rebuild, no
+# secrets beyond GITHUB_TOKEN. Used for v1.4.0-lgpl.1 (run 46856085669) and
+# v1.4.0-lgpl.2 (compileSdk 36 rebuild). The release itself must exist first
+# (create it via the API); this workflow only attaches the asset.
 name: Upload release asset
 
 on:
   workflow_dispatch:
+    inputs:
+      run_id:
+        description: Build run id holding the libmpv-release.aar artifact
+        required: true
+        type: string
+      version:
+        description: Version of the AAR (e.g. 1.4.0-lgpl.2)
+        required: true
+        type: string
+      sha256:
+        description: Expected SHA-256 of the AAR (verified before upload)
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -17,18 +32,18 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: libmpv-release.aar
-          run-id: 46856085669
+          run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
       - name: Verify SHA-256 of the AAR
         run: |
           set -euo pipefail
           ls -la
           test -f libmpv-release.aar
-          echo "3a10d73868beb5e0e35ac1e4c446876041f9d342aaf904964d55a59bc428e751  libmpv-release.aar" | sha256sum -c -
-          cp libmpv-release.aar libmpv-1.4.0-lgpl.1.aar
-      - name: Upload to release v1.4.0-lgpl.1
+          echo "${{ inputs.sha256 }}  libmpv-release.aar" | sha256sum -c -
+          cp libmpv-release.aar "libmpv-${{ inputs.version }}.aar"
+      - name: Upload to release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release upload v1.4.0-lgpl.1 libmpv-1.4.0-lgpl.1.aar --repo dreamsofts34-creator/libmpv-android --clobber
+          gh release upload "v${{ inputs.version }}" "libmpv-${{ inputs.version }}.aar" --repo dreamsofts34-creator/libmpv-android --clobber

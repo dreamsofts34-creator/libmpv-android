@@ -55,7 +55,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  VERSION: ${{ inputs.version || '1.4.0-lgpl.1' }}
+  VERSION: ${{ inputs.version || '1.4.0-lgpl.2' }}
   RELEASE: ${{ inputs.release && 'true' || 'false' }}
   # retries for flaky hosts (lua.org TLS dropped a main build); the download scripts read $WGET
   WGET: wget --tries=5 --waitretry=10 --retry-connrefused --retry-on-host-error
@@ -706,3 +706,4 @@ jobs:
             echo "$NEEDS" | jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"'
           } >> "$GITHUB_STEP_SUMMARY"
           echo "$NEEDS" | jq -e 'length == 6 and all(.[]; .result == "success")' > /dev/null
+
