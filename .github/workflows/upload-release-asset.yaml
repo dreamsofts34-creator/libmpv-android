@@ -31,4 +31,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release upload v1.4.0-lgpl.1 libmpv-1.4.0-lgpl.1.aar --clobber
+          gh release upload v1.4.0-lgpl.1 libmpv-1.4.0-lgpl.1.aar --repo dreamsofts34-creator/libmpv-android --clobber
